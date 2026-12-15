@@ -178,18 +178,6 @@
       background: var(--border);
       margin: 18px 0;
     }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
     .status-msg {
       font-size: 13px;
       margin-top: 8px;
@@ -218,7 +206,6 @@
 <body>
   <div class="container">
     <div class="card">
-      <div class="badge">Гражданский мониторинг РК</div>
       <h1>Калькулятор скрытой переплаты и реальной ставки по кредиту</h1>
       <p class="subtitle">
         Введите параметры из раздела «Информация о кредите» в приложении банка. Калькулятор учтёт точное число дней первого и текущего периодов и сравнит фактический остаток долга с классическим аннуитетом.
@@ -320,7 +307,7 @@
 
       <h3 style="font-size:16px; margin:0 0 6px;">Присоединиться к коллективному обращению в Мажилис РК</h3>
       <p class="subtitle" style="margin-bottom:12px;">
-        Оставьте обезличенные данные расчёта и контакт, чтобы мы уведомили вас, когда документ будет готов к подписанию через e-Otinish. <strong>ФИО и ИИН вводить не нужно.</strong>
+        Можете оставить данные расчета и контакт, чтобы я мог уведомить вас, когда документ по коллективному обращению будет готов к подписанию через e-Otinish. <strong>ФИО и ИИН вводить не нужно.</strong>
       </p>
 
       <div class="grid">
@@ -342,8 +329,8 @@
       <details>
         <summary>Для организатора сбора: как подключить выгрузку в Google Таблицу</summary>
         <p style="margin-top:8px;">
-          1. Создайте Google Таблицу $\rightarrow$ <b>Расширения $\rightarrow$ Apps Script</b>.<br/>
-          2. Вставьте код ниже, нажмите <b>Начать развёртывание $\rightarrow$ Веб-приложение</b> (Доступ: <b>Все / Anyone</b>) и вставьте полученный URL в переменную <code>DEFAULT_GOOGLE_SCRIPT_URL</code> в коде этой страницы:
+          1. Создайте Google Таблицу &rarr; <b>Расширения &rarr; Apps Script</b>.<br/>
+          2. Вставьте код ниже, нажмите <b>Начать развёртывание &rarr; Веб-приложение</b> (Доступ: <b>Все / Anyone</b>) и вставьте полученный URL в переменную <code>DEFAULT_GOOGLE_SCRIPT_URL</code> в коде этой страницы:
         </p>
         <pre>function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
@@ -377,9 +364,9 @@
         let mid = (low + high) / 2;
         // Остаток после 1-го платежа (с учётом короткого/длинного первого периода)
         let bal1 = P * (1 + mid * firstPeriodFactor) - A;
-        // Будущая стоимость остатка к концу срока (n-1 периодов)
+        // Будущая стоимость остатка к концу срока (n-1 периодов): при верной ставке fv == 0
         let fv = bal1 * Math.pow(1 + mid, n - 1) - A * ((Math.pow(1 + mid, n - 1) - 1) / mid);
-        if (fv > 0) {
+        if (fv < 0) {
           low = mid;
         } else {
           high = mid;
@@ -427,7 +414,7 @@
         cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, payDay);
       }
 
-      // Сколько дней прошло после последнего платежа (или с даты выдачи, если платежей ещё не было)
+      // Сколько дней прошло после последнего платежа
       const daysSinceLastPay = Math.max(0, Math.round((today - lastPayDate) / (1000 * 60 * 60 * 24)));
 
       // 1. Номинальная ("бумажная") годовая ставка с учётом первого периода
@@ -441,21 +428,19 @@
         let interest = fairPrincipal * nominalMonthly * factor;
         fairPrincipal = Math.max(0, fairPrincipal + interest - A);
       }
-      // Набежавшие проценты за дни после последнего платежа по честной ставке (база 365 дней или 30/360)
       const fairAccrued = fairPrincipal * (nominalAnnual / 365) * daysSinceLastPay;
       const fairTotalToday = fairPrincipal + fairAccrued;
 
       // 3. Разница (искусственное завышение остатка долга на сегодня)
       const overpayDiff = currentDebt - fairTotalToday;
 
-      // 4. Восстанавливаем фактическую ставку первых месяцев (двухступенчатая модель с переломом ~44% срока, например 21 из 48 мес.)
-      const stepMonths = Math.max(1, Math.round(n * 0.4375)); // 21 мес для 48, 16 мес для 36, 26 мес для 60
+      // 4. Восстанавливаем фактическую ставку первых месяцев
+      const stepMonths = Math.max(1, Math.round(n * 0.4375));
       let factAnnual = nominalAnnual;
 
       if (paidCount > 0) {
-        // Подбираем ставку первых месяцев r1 так, чтобы остаток ОД + проценты за daysSinceLastPay совпали с currentDebt
         let low = nominalAnnual;
-        let high = 1.50; // до 150% годовых
+        let high = 1.50;
         for (let iter = 0; iter < 70; iter++) {
           let r1 = (low + high) / 2;
           let r1m = r1 / 12;
