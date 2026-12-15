@@ -1,831 +1,581 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Проверка графика кредита — Сверка ставки и переплаты (РК)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        /* Плавная анимация появления карточек */
-        .fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Убираем стрелки у числовых полей на мобильных */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проверка реальной ставки и переплаты по кредиту</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      margin-top: 6px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      margin-top: 8px;
+      border: 1px solid #d1d5db;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      margin-top: 8px;
+    }
+    .result-box {
+      display: none;
+    }
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .alert-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #991b1b;
+      margin-bottom: 4px;
+    }
+    .alert-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--danger);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-item {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .stat-val.red { color: var(--danger); }
+    .stat-val.green { color: var(--success); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+    }
+    td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    td:last-child {
+      text-align: right;
+      font-weight: 600;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .status-msg {
+      font-size: 13px;
+      margin-top: 8px;
+      text-align: center;
+      font-weight: 500;
+    }
+    details {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #4b5563;
+    }
+    pre {
+      background: #1f2937;
+      color: #f9fafb;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 11px;
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-rose-100 selection:text-rose-900">
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="badge">Гражданский мониторинг РК</div>
+      <h1>Калькулятор скрытой переплаты и реальной ставки по кредиту</h1>
+      <p class="subtitle">
+        Введите параметры из раздела «Информация о кредите» в приложении банка. Калькулятор учтёт точное число дней первого и текущего периодов и сравнит фактический остаток долга с классическим аннуитетом.
+      </p>
 
-    <!-- Верхняя информационная плашка -->
-    <header class="bg-slate-900 text-white border-b border-slate-800">
-        <div class="max-w-2xl mx-auto px-4 py-5 sm:py-6">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-medium mb-3">
-                <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
-                Гражданский мониторинг кредитных графиков РК
-            </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
-                Проверка реальной ставки и остатка долга по кредиту
-            </h1>
-            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Узнайте за 15 секунд, сколько основного долга погасилось на самом деле, какую годовую ставку удерживает банк сейчас и на сколько завышена ваша текущая задолженность.
-            </p>
+      <div class="grid">
+        <div class="field">
+          <label for="loanType">Вид кредита</label>
+          <select id="loanType">
+            <option value="Кредит Наличными">Кредит Наличными</option>
+            <option value="Бизнес-кредит (Kaspi Pay)">Бизнес-кредит (Kaspi Pay)</option>
+            <option value="Автокредит">Автокредит</option>
+            <option value="Покупки / Рассрочка">Другой займ</option>
+          </select>
         </div>
-    </header>
 
-    <main class="max-w-2xl mx-auto px-4 py-6 space-y-6">
+        <div class="field">
+          <label for="amount">Сумма кредита (₸)</label>
+          <input type="number" id="amount" value="400000" placeholder="Например: 1000000" />
+        </div>
 
-        <!-- Блок 1: Форма ввода параметров кредита -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Параметры вашего кредита</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Возьмите цифры с экрана «Персональные условия» в приложении</p>
-                </div>
-            </div>
+        <div class="field">
+          <label for="term">Срок кредита (месяцев)</label>
+          <input type="number" id="term" value="48" placeholder="Например: 48" />
+        </div>
 
-            <!-- Кнопки быстрых примеров для проверки -->
-            <div class="mt-4">
-                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                    Загрузить реальный пример для теста:
-                </span>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="applyPreset(1)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                        400 000 ₸ / 48 мес.
-                    </button>
-                    <button type="button" onclick="applyPreset(2)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                        1 400 000 ₸ / 48 мес.
-                    </button>
-                    <button type="button" onclick="applyPreset(3)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                        4 650 000 ₸ / 60 мес.
-                    </button>
-                    <button type="button" onclick="applyPreset(4)" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                        Бизнес 3 000 000 ₸ / 36 мес.
-                    </button>
-                </div>
-            </div>
+        <div class="field">
+          <label for="payment">Ежемесячный платёж (₸)</label>
+          <input type="number" id="payment" value="16193" placeholder="Например: 41423" />
+        </div>
 
-            <form id="calcForm" class="mt-5 space-y-4" onsubmit="event.preventDefault(); calculateLoan();">
-                <!-- Тип кредита -->
-                <div>
-                    <label for="loanType" class="block text-xs font-semibold text-slate-700 mb-1.5">Тип кредита</label>
-                    <select id="loanType" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                        <option value="Кредит Наличными">Кредит Наличными</option>
-                        <option value="Автокредит">Автокредит</option>
-                        <option value="Бизнес-кредит Kaspi Pay">Бизнес-кредит (Kaspi Pay / ИП)</option>
-                        <option value="Товарный кредит / Рассрочка с переплатой">Товарный кредит</option>
-                        <option value="Другое">Другой банковский заём</option>
-                    </select>
-                </div>
+        <div class="field">
+          <label for="issueDate">Дата получения кредита</label>
+          <input type="date" id="issueDate" value="2026-06-03" />
+        </div>
 
-                <!-- Сумма и срок -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="principal" class="block text-xs font-semibold text-slate-700 mb-1.5">Сумма кредита (сколько взяли), ₸</label>
-                        <input type="number" id="principal" value="400000" min="10000" step="1" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                    <div>
-                        <label for="termMonths" class="block text-xs font-semibold text-slate-700 mb-1.5">На срок (месяцев)</label>
-                        <input type="number" id="termMonths" value="48" min="3" max="120" step="1" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                </div>
+        <div class="field">
+          <label for="payDay">День ежемесячного платежа (1–31)</label>
+          <input type="number" id="payDay" min="1" max="31" value="21" placeholder="Например: 21" />
+          <div class="hint">Число месяца, в которое списывается платёж</div>
+        </div>
+      </div>
 
-                <!-- Ежемесячный платеж и день платежа -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="monthlyPayment" class="block text-xs font-semibold text-slate-700 mb-1.5">Ежемесячный платёж, ₸</label>
-                        <input type="number" id="monthlyPayment" value="16193" min="100" step="1" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                    <div>
-                        <label for="paymentDay" class="block text-xs font-semibold text-slate-700 mb-1.5">День платежа (число месяца, 1–31)</label>
-                        <input type="number" id="paymentDay" value="21" min="1" max="31" step="1" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                </div>
+      <div class="field">
+        <label for="currentDebt">«Задолженность на сегодня» в приложении (₸)</label>
+        <input type="number" id="currentDebt" value="398285" placeholder="Сумма из строки Задолженность на сегодня" />
+      </div>
 
-                <!-- Дата получения и дата проверки -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="issueDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Дата получения кредита</label>
-                        <input type="date" id="issueDate" value="2026-06-03" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                    <div>
-                        <label for="checkDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Дата сверки (сегодня)</label>
-                        <input type="date" id="checkDate" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                </div>
-
-                <!-- Текущая задолженность -->
-                <div class="pt-1">
-                    <label for="currentDebt" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                        «Задолженность на сегодня» в приложении банка, ₸
-                    </label>
-                    <input type="number" id="currentDebt" value="398285" min="0" step="1" required
-                        class="w-full rounded-xl border-2 border-slate-300 bg-slate-50/60 px-3.5 py-3 text-base font-bold text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    <p class="text-[11px] text-slate-500 mt-1">Указывается в строке «Задолженность на сегодня» на экране условий кредита</p>
-                </div>
-
-                <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base py-3.5 px-5 shadow-sm transition cursor-pointer">
-                    Рассчитать реальную ставку и переплату
-                </button>
-            </form>
-        </section>
-
-        <!-- Блок 2: Результаты расчёта -->
-        <section id="resultsSection" class="space-y-4 fade-in">
-            <!-- Сообщение об ошибке ввода (если данные некорректны) -->
-            <div id="errorAlert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900"></div>
-
-            <div id="resultsDashboard" class="space-y-4">
-                <!-- Главная карточка: Завышение остатка долга -->
-                <div id="gapCard" class="rounded-2xl bg-white border-2 border-rose-200 shadow-sm p-5 sm:p-6">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <span id="gapBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">
-                                Обнаружено завышение остатка долга
-                            </span>
-                            <h3 class="text-sm font-semibold text-slate-600 mt-2">
-                                Лишний остаток долга на дату сверки (сверх честного аннуитета):
-                            </h3>
-                            <div id="overpaymentGapValue" class="text-3xl sm:text-4xl font-extrabold text-rose-600 mt-1 tracking-tight">
-                                +11 105 ₸
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs sm:text-sm">
-                        <div class="bg-slate-50 rounded-xl p-3">
-                            <span class="block text-slate-500 text-[11px]">В приложении банка:</span>
-                            <span id="appDebtDisplay" class="font-bold text-slate-900 text-sm sm:text-base mt-0.5 block">398 285 ₸</span>
-                        </div>
-                        <div class="bg-emerald-50/70 rounded-xl p-3">
-                            <span class="block text-emerald-700 text-[11px]">По честному графику:</span>
-                            <span id="honestDebtDisplay" class="font-bold text-emerald-900 text-sm sm:text-base mt-0.5 block">387 180 ₸</span>
-                        </div>
-                    </div>
-                    <p id="paymentsSummaryText" class="mt-3 text-xs text-slate-500 leading-relaxed">
-                        Учтено плановых платежей: 6 шт. (выплачено 97 158 ₸) + проценты за 24 дня после последнего платежа.
-                    </p>
-                </div>
-
-                <!-- Сравнение ставок -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm">
-                        <span class="text-xs font-semibold text-slate-500">«Бумажная» ставка за весь срок</span>
-                        <div id="nominalRateDisplay" class="text-2xl font-extrabold text-slate-900 mt-1">37,65% годовых</div>
-                        <div id="gesvRateDisplay" class="text-xs text-slate-500 mt-1">Расчётная ГЭСВ (на весь срок): ~44,8%</div>
-                        <p class="text-[11px] text-slate-400 mt-2 leading-normal">
-                            Такая ставка получается, если размазать всю переплату на весь срок кредита.
-                        </p>
-                    </div>
-
-                    <div class="rounded-2xl bg-rose-50/60 border border-rose-200 p-4 sm:p-5 shadow-sm">
-                        <span class="text-xs font-semibold text-rose-800">Оценочная ставка в начале срока</span>
-                        <div id="actualRateDisplay" class="text-2xl font-extrabold text-rose-600 mt-1">~48,66% годовых</div>
-                        <div id="dailyInterestDisplay" class="text-xs font-medium text-rose-900 mt-1">
-                            Капает сейчас: ~518 ₸/день (вместо 401 ₸)
-                        </div>
-                        <p class="text-[11px] text-rose-700/80 mt-2 leading-normal">
-                            Повышенный процент в первые 18–21 мес., из-за которого тело кредита почти не уменьшается.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Прогресс погашения основного долга -->
-                <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-                        Куда ушли ваши выплаченные деньги (<span id="totalPaidDisplay">97 158 ₸</span>)
-                    </h4>
-
-                    <div class="space-y-3">
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="font-medium text-slate-700">Погашено тела кредита по факту (оценка):</span>
-                                <span id="actualPrincipalPaidDisplay" class="font-bold text-rose-600">~13 400 ₸ (13,8%)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div id="actualPrincipalBar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 14%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="font-medium text-slate-700">Должно было погаситься при честном аннуитете:</span>
-                                <span id="honestPrincipalPaidDisplay" class="font-bold text-emerald-700">20 552 ₸ (21,2%)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div id="honestPrincipalBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 21%"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                        <button type="button" onclick="copyResultForThreads()" class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-4 transition cursor-pointer">
-                            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            Скопировать расчёт для комментария
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Блок 3: Форма присоединения к коллективному обращению в Мажилис РК -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-            <div class="pb-4 border-b border-slate-100">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold mb-2">
-                    Коллективное обращение в Мажилис Парламента РК и Генпрокуратуру
-                </div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">
-                    2. Передать расчёт в общую базу заёмщиков
-                </h2>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Никаких ИИН, ФИО и номеров договоров вводить <strong>не нужно</strong>. Ваши расчётные цифры попадут в сводную таблицу доказательств, а по оставленному контакту мы пришлём ссылку в <strong>e-Otinish</strong>, когда будет готово коллективное письмо.
-                </p>
-            </div>
-
-            <form id="submitCaseForm" class="mt-4 space-y-4" onsubmit="event.preventDefault(); submitCaseData();">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="userCity" class="block text-xs font-semibold text-slate-700 mb-1.5">Ваш город / область *</label>
-                        <input type="text" id="userCity" placeholder="Например: Алматы, Астана, Семей" required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                    <div>
-                        <label for="userContact" class="block text-xs font-semibold text-slate-700 mb-1.5">Telegram (@ник) или WhatsApp *</label>
-                        <input type="text" id="userContact" placeholder="@username или +7 777 ..." required
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10">
-                    </div>
-                </div>
-
-                <div class="space-y-2 bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
-                    <label class="flex items-start gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="readyToSign" checked class="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-                        <span class="text-xs text-slate-700 leading-snug">
-                            <strong>Готов(а) подписать коллективное обращение через e-Otinish (с ЭЦП)</strong>, когда центральный аппарат АРРФР даст ответ и будет запущен сбор подписей.
-                        </span>
-                    </label>
-                    <label class="flex items-start gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="hasPaperSchedule" class="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-                        <span class="text-xs text-slate-700 leading-snug">
-                            У меня на руках есть распечатанное в отделении «Расписание платежей» (опорный кейс).
-                        </span>
-                    </label>
-                </div>
-
-                <button type="submit" id="submitCaseBtn" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-5 shadow-sm transition cursor-pointer">
-                    Отправить мой кейс в общую таблицу
-                </button>
-            </form>
-
-            <!-- Блок подтверждения после отправки -->
-            <div id="submissionSuccessBox" class="hidden mt-4 rounded-xl bg-emerald-50 border border-emerald-200 p-4 fade-in">
-                <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span id="submissionStatusTitle">Ваш расчёт сформирован и сохранён!</span>
-                </div>
-                <p id="submissionStatusDesc" class="text-xs text-emerald-800 mt-1.5 leading-relaxed">
-                    Данные переданы в сводную базу. На всякий случай вы также можете скопировать готовую строку ниже и отправить её организатору в личные сообщения.
-                </p>
-                <div class="mt-3 bg-white rounded-lg border border-emerald-200 p-2.5 text-[11px] font-mono text-slate-700 break-words" id="generatedCaseSummary"></div>
-                <button type="button" onclick="copySubmittedCase()" class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 px-3.5 transition cursor-pointer">
-                    Скопировать строку кейса
-                </button>
-            </div>
-        </section>
-
-        <!-- Секция для организатора: Настройка приёма заявок в Google Таблицу -->
-        <details class="bg-slate-100/80 rounded-2xl border border-slate-200 p-4 text-xs text-slate-600">
-            <summary class="font-semibold text-slate-700 cursor-pointer select-none">
-                Для организатора сбора: как подключить автоматическую выгрузку в Google Таблицу
-            </summary>
-            <div class="mt-3 space-y-3 leading-relaxed">
-                <p>
-                    Чтобы все заполненные людьми анкеты автоматически падали строками в вашу <strong>Google Таблицу</strong>:
-                </p>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
-                    <li>Откройте новую <strong>Google Таблицу</strong> $\rightarrow$ в верхнем меню нажмите <strong>Расширения $\rightarrow$ Apps Script</strong>.</li>
-                    <li>Удалите весь код в редакторе, вставьте скрипт ниже и нажмите <strong>Сохранить</strong>:</li>
-                </ol>
-                <pre class="bg-slate-900 text-slate-100 p-3 rounded-xl overflow-x-auto text-[11px] font-mono">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Дата", "Город", "Контакт", "Готов ЭЦП", "Есть график", "Тип кредита", "Сумма", "Срок", "Платёж", "Дата выдачи", "Долг в прил.", "Честный долг", "Завышение долга", "Ставка аннуитет %", "Ставка факт %"]);
-  }
-  sheet.appendRow([
-    new Date(), data.city, data.contact, data.readyToSign, data.hasPaperSchedule,
-    data.loanType, data.principal, data.termMonths, data.monthlyPayment, data.issueDate,
-    data.currentDebt, data.honestDebt, data.overpaymentGap, data.nominalRate, data.actualRate
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-700" start="3">
-                    <li>Нажмите синюю кнопку <strong>Начать развёртывание $\rightarrow$ Новое развёртывание</strong>, выберите тип <strong>Веб-приложение</strong>, в поле «У кого есть доступ» выберите <strong>Все (Anyone)</strong> и скопируйте полученный URL.</li>
-                    <li>Вставьте этот URL ниже (или пропишите его в переменную <code>GOOGLE_SCRIPT_URL</code> в коде страницы перед публикацией):</li>
-                </ol>
-                <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                    <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-                        class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900">
-                    <button type="button" onclick="saveWebhookUrl()" class="rounded-xl bg-slate-800 text-white font-semibold px-4 py-2 text-xs hover:bg-slate-700 cursor-pointer">
-                        Сохранить URL
-                    </button>
-                </div>
-                <p id="webhookSavedMsg" class="hidden text-emerald-700 font-semibold">URL сохранён в браузере!</p>
-            </div>
-        </details>
-
-        <footer class="text-center text-[11px] text-slate-400 pb-6 leading-relaxed">
-            Расчёты носят справочно-аналитический характер на основе стандартной формулы аннуитетных платежей и методики начисления процентов на остаток основного долга (база 365 дней). Персональные данные (ИИН, ФИО, номера карт и счетов) не собираются.
-        </footer>
-    </main>
-
-    <!-- Всплывающее уведомление (Toast) -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2.5 text-xs font-semibold shadow-lg">
-        <span id="toastText">Скопировано в буфер обмена</span>
+      <button class="btn btn-primary" onclick="calculate()">Рассчитать реальную ставку и переплату</button>
     </div>
 
-    <script>
-        // Вставьте сюда ссылку вашего Google Apps Script Web App перед публикацией сайта на хостинг,
-        // чтобы у всех посетителей форма сразу отправляла заявки в вашу Google Таблицу:
-        const DEFAULT_GOOGLE_SCRIPT_URL = "";
+    <div class="card result-box" id="resultBox">
+      <div class="alert-danger" id="overpayBanner">
+        <div class="alert-title">Искусственное завышение остатка долга на сегодня:</div>
+        <div class="alert-value" id="resOverpayDiff">0 ₸</div>
+        <div class="hint" id="resOverpayExplain" style="color:#7f1d1d; margin-top:4px;"></div>
+      </div>
 
-        // Глобальный объект с последним расчётом
-        let lastCalculation = null;
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-label">Заявленная («бумажная») ставка</div>
+          <div class="stat-val" id="resNominalRate">—</div>
+          <div class="hint">С учётом 1-го периода</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Фактическая ставка на старте</div>
+          <div class="stat-val red" id="resFactRate">—</div>
+          <div class="hint" id="resFactMonthly">В первые 18–21 мес.</div>
+        </div>
+      </div>
 
-        // Форматирование числа в тенге с пробелами (например: 400 000 ₸)
-        function formatTenge(num, withSign = false) {
-            if (isNaN(num) || !isFinite(num)) return "0 ₸";
-            const rounded = Math.round(num);
-            const absFormatted = Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-            if (withSign) {
-                return (rounded >= 0 ? "+" : "−") + absFormatted + " ₸";
-            }
-            return (rounded < 0 ? "−" : "") + absFormatted + " ₸";
+      <table>
+        <tr>
+          <td>Прошло полных платежей (1-й период: <span id="resFirstDays">30</span> дн.)</td>
+          <td id="resPaidCount">—</td>
+        </tr>
+        <tr>
+          <td>Всего внесено вами по графику</td>
+          <td id="resTotalPaid">—</td>
+        </tr>
+        <tr>
+          <td>Должен был стать долг (честный аннуитет)</td>
+          <td id="resFairDebt">—</td>
+        </tr>
+        <tr>
+          <td>Показывает приложение банка сейчас</td>
+          <td id="resAppDebt">—</td>
+        </tr>
+        <tr>
+          <td>Погашено основного долга по факту</td>
+          <td id="resFactPrincipalPaid">—</td>
+        </tr>
+      </table>
+
+      <button class="btn btn-secondary" onclick="copySummary()">Скопировать расчёт для комментария в Threads</button>
+      <div class="status-msg" id="copyStatus"></div>
+
+      <div class="divider"></div>
+
+      <h3 style="font-size:16px; margin:0 0 6px;">Присоединиться к коллективному обращению в Мажилис РК</h3>
+      <p class="subtitle" style="margin-bottom:12px;">
+        Оставьте обезличенные данные расчёта и контакт, чтобы мы уведомили вас, когда документ будет готов к подписанию через e-Otinish. <strong>ФИО и ИИН вводить не нужно.</strong>
+      </p>
+
+      <div class="grid">
+        <div class="field">
+          <label for="userCity">Ваш город / область</label>
+          <input type="text" id="userCity" placeholder="Например: Алматы, Семей, Астана" />
+        </div>
+        <div class="field">
+          <label for="userContact">Контакт (Telegram или WhatsApp)</label>
+          <input type="text" id="userContact" placeholder="@username или +7 777 ..." />
+        </div>
+      </div>
+
+      <button class="btn btn-success" id="submitBtn" onclick="sendToSheet()">Отправить мой расчёт в общую базу</button>
+      <div class="status-msg" id="sendStatus"></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Для организатора сбора: как подключить выгрузку в Google Таблицу</summary>
+        <p style="margin-top:8px;">
+          1. Создайте Google Таблицу $\rightarrow$ <b>Расширения $\rightarrow$ Apps Script</b>.<br/>
+          2. Вставьте код ниже, нажмите <b>Начать развёртывание $\rightarrow$ Веб-приложение</b> (Доступ: <b>Все / Anyone</b>) и вставьте полученный URL в переменную <code>DEFAULT_GOOGLE_SCRIPT_URL</code> в коде этой страницы:
+        </p>
+        <pre>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Дата", "Город", "Контакт", "Тип кредита", "Сумма", "Срок", "Платёж", "Дата выдачи", "День платежа", "Долг в приложении", "Бумажная ставка %", "Факт. ставка %", "Завышение долга ₸"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), data.city, data.contact, data.loanType, data.amount, data.term, data.payment, data.issueDate, data.payDay, data.currentDebt, data.nominalRate, data.factRate, data.overpayDiff]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // Вставьте сюда URL вашего веб-приложения Google Apps Script (вида https://script.google.com/macros/s/.../exec)
+    const DEFAULT_GOOGLE_SCRIPT_URL = "";
+
+    let lastCalcData = null;
+
+    function fmt(num) {
+      return Math.round(num).toLocaleString("ru-RU") + " ₸";
+    }
+
+    // Точный расчёт аннуитетной ставки с учётом длительности 1-го расчётного периода (firstPeriodDays / 30)
+    function solveAnnualRateWithFirstPeriod(P, A, n, firstPeriodFactor) {
+      if (A * n <= P) return 0;
+      let low = 0.0001;
+      let high = 0.25; // до 300% годовых
+      for (let i = 0; i < 80; i++) {
+        let mid = (low + high) / 2;
+        // Остаток после 1-го платежа (с учётом короткого/длинного первого периода)
+        let bal1 = P * (1 + mid * firstPeriodFactor) - A;
+        // Будущая стоимость остатка к концу срока (n-1 периодов)
+        let fv = bal1 * Math.pow(1 + mid, n - 1) - A * ((Math.pow(1 + mid, n - 1) - 1) / mid);
+        if (fv > 0) {
+          low = mid;
+        } else {
+          high = mid;
         }
+      }
+      return ((low + high) / 2) * 12;
+    }
 
-        // Форматирование процентов с запятой
-        function formatPercent(num) {
-            if (isNaN(num) || !isFinite(num)) return "0,00%";
-            return num.toFixed(2).replace(".", ",") + "%";
+    function calculate() {
+      const loanType = document.getElementById("loanType").value;
+      const P = parseFloat(document.getElementById("amount").value);
+      const n = parseInt(document.getElementById("term").value, 10);
+      const A = parseFloat(document.getElementById("payment").value);
+      const issueStr = document.getElementById("issueDate").value;
+      const payDay = parseInt(document.getElementById("payDay").value, 10);
+      const currentDebt = parseFloat(document.getElementById("currentDebt").value);
+
+      if (!P || !n || !A || !issueStr || !payDay || !currentDebt) {
+        alert("Пожалуйста, заполните все числовые поля и дату получения кредита.");
+        return;
+      }
+
+      const issueDate = new Date(issueStr + "T00:00:00");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Находим дату первого планового платежа
+      let firstPayDate = new Date(issueDate.getFullYear(), issueDate.getMonth(), payDay);
+      if (firstPayDate <= issueDate) {
+        firstPayDate = new Date(issueDate.getFullYear(), issueDate.getMonth() + 1, payDay);
+      }
+
+      // Точное количество дней в первом расчётном периоде
+      const firstDays = Math.max(1, Math.round((firstPayDate - issueDate) / (1000 * 60 * 60 * 24)));
+      const firstPeriodFactor = firstDays / 30.0;
+
+      // Считаем сколько плановых платежей прошло к сегодняшнему дню и дату последнего платежа
+      let paidCount = 0;
+      let lastPayDate = new Date(issueDate);
+      let cursor = new Date(firstPayDate);
+
+      while (cursor <= today && paidCount < n) {
+        paidCount++;
+        lastPayDate = new Date(cursor);
+        cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, payDay);
+      }
+
+      // Сколько дней прошло после последнего платежа (или с даты выдачи, если платежей ещё не было)
+      const daysSinceLastPay = Math.max(0, Math.round((today - lastPayDate) / (1000 * 60 * 60 * 24)));
+
+      // 1. Номинальная ("бумажная") годовая ставка с учётом первого периода
+      const nominalAnnual = solveAnnualRateWithFirstPeriod(P, A, n, firstPeriodFactor);
+      const nominalMonthly = nominalAnnual / 12;
+
+      // 2. Честный остаток основного долга на дату последнего платежа
+      let fairPrincipal = P;
+      for (let m = 1; m <= paidCount; m++) {
+        let factor = (m === 1) ? firstPeriodFactor : 1.0;
+        let interest = fairPrincipal * nominalMonthly * factor;
+        fairPrincipal = Math.max(0, fairPrincipal + interest - A);
+      }
+      // Набежавшие проценты за дни после последнего платежа по честной ставке (база 365 дней или 30/360)
+      const fairAccrued = fairPrincipal * (nominalAnnual / 365) * daysSinceLastPay;
+      const fairTotalToday = fairPrincipal + fairAccrued;
+
+      // 3. Разница (искусственное завышение остатка долга на сегодня)
+      const overpayDiff = currentDebt - fairTotalToday;
+
+      // 4. Восстанавливаем фактическую ставку первых месяцев (двухступенчатая модель с переломом ~44% срока, например 21 из 48 мес.)
+      const stepMonths = Math.max(1, Math.round(n * 0.4375)); // 21 мес для 48, 16 мес для 36, 26 мес для 60
+      let factAnnual = nominalAnnual;
+
+      if (paidCount > 0) {
+        // Подбираем ставку первых месяцев r1 так, чтобы остаток ОД + проценты за daysSinceLastPay совпали с currentDebt
+        let low = nominalAnnual;
+        let high = 1.50; // до 150% годовых
+        for (let iter = 0; iter < 70; iter++) {
+          let r1 = (low + high) / 2;
+          let r1m = r1 / 12;
+          let bal = P;
+          const activeSteps = Math.min(paidCount, stepMonths);
+          for (let m = 1; m <= activeSteps; m++) {
+            let factor = (m === 1) ? firstPeriodFactor : 1.0;
+            bal = bal * (1 + r1m * factor) - A;
+          }
+          let estToday = bal + bal * (r1 / 365) * daysSinceLastPay;
+          if (estToday < currentDebt) {
+            low = r1;
+          } else {
+            high = r1;
+          }
         }
+        factAnnual = (low + high) / 2;
+      }
 
-        // Показать всплывающее уведомление
-        function showToast(message) {
-            const toast = document.getElementById("toast");
-            document.getElementById("toastText").textContent = message;
-            toast.classList.remove("hidden");
-            toast.classList.add("flex");
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add("hidden");
-                toast.classList.remove("flex");
-            }, 2600);
-        }
+      // Оценочный чистый остаток ОД по факту на сегодня
+      const estFactPrincipal = currentDebt / (1 + (factAnnual / 365) * daysSinceLastPay);
+      const factPrincipalPaid = Math.max(0, P - estFactPrincipal);
 
-        // Универсальное копирование текста в буфер обмена (работает в iframe и мобильных браузерах)
-        function copyTextToClipboard(text, toastMessage) {
-            const textarea = document.createElement("textarea");
-            textarea.value = text;
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            try {
-                document.execCommand("copy");
-                showToast(toastMessage || "Скопировано в буфер обмена");
-            } catch (err) {
-                showToast("Не удалось скопировать автоматически");
-            }
-            document.body.removeChild(textarea);
-        }
+      // Вывод результатов
+      document.getElementById("resultBox").style.display = "block";
+      document.getElementById("resFirstDays").textContent = firstDays;
+      document.getElementById("resPaidCount").textContent = paidCount + " из " + n + " мес.";
+      document.getElementById("resTotalPaid").textContent = fmt(A * paidCount);
+      document.getElementById("resFairDebt").textContent = fmt(fairTotalToday);
+      document.getElementById("resAppDebt").textContent = fmt(currentDebt);
+      document.getElementById("resFactPrincipalPaid").textContent = "~" + fmt(factPrincipalPaid);
 
-        // Решение уравнения аннуитета методом бисекции: находит месячную ставку r
-        // P = S * r * (1 + r)^n / ((1 + r)^n - 1)
-        function solveMonthlyAnnuityRate(principal, termMonths, monthlyPayment) {
-            if (monthlyPayment * termMonths <= principal) {
-                return 0; // Беспроцентная рассрочка
-            }
-            let low = 0.000001;
-            let high = 0.25; // до 300% годовых
-            for (let i = 0; i < 80; i++) {
-                const mid = (low + high) / 2;
-                const factor = Math.pow(1 + mid, termMonths);
-                const calcPayment = principal * (mid * factor) / (factor - 1);
-                if (calcPayment > monthlyPayment) {
-                    high = mid;
-                } else {
-                    low = mid;
-                }
-            }
-            return (low + high) / 2;
-        }
+      document.getElementById("resNominalRate").textContent = (nominalAnnual * 100).toFixed(2) + "% годовых";
+      document.getElementById("resFactRate").textContent = "~" + (factAnnual * 100).toFixed(2) + "% годовых";
+      document.getElementById("resFactMonthly").textContent = "(" + ((factAnnual / 12) * 100).toFixed(3) + "% в мес. в первые " + stepMonths + " мес.)";
 
-        // Безопасное создание даты с учётом числа месяца (например, 31-е число в феврале -> 28/29)
-        function makeClampedDate(year, monthIndex, day) {
-            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-            const safeDay = Math.min(day, daysInMonth);
-            return new Date(year, monthIndex, safeDay, 12, 0, 0);
-        }
+      const banner = document.getElementById("overpayBanner");
+      if (overpayDiff > 1000) {
+        banner.style.display = "block";
+        document.getElementById("resOverpayDiff").textContent = "+" + fmt(overpayDiff);
+        document.getElementById("resOverpayExplain").textContent =
+          "Именно на столько ваш текущий долг в приложении выше, чем должен быть при честном аннуитете под " +
+          (nominalAnnual * 100).toFixed(2) + "% годовых.";
+      } else {
+        banner.style.display = "none";
+      }
 
-        // Разница в календарных днях между двумя датами
-        function diffDays(dateA, dateB) {
-            const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
-            const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
-            return Math.max(0, Math.round((utcB - utcA) / (1000 * 60 * 60 * 24)));
-        }
+      lastCalcData = {
+        loanType,
+        amount: P,
+        term: n,
+        payment: A,
+        issueDate: issueStr,
+        payDay,
+        currentDebt,
+        nominalRate: (nominalAnnual * 100).toFixed(2) + "%",
+        factRate: (factAnnual * 100).toFixed(2) + "%",
+        overpayDiff: Math.round(overpayDiff)
+      };
 
-        // Основная функция расчёта
-        function calculateLoan() {
-            const loanType = document.getElementById("loanType").value;
-            const principal = parseFloat(document.getElementById("principal").value);
-            const termMonths = parseInt(document.getElementById("termMonths").value, 10);
-            const monthlyPayment = parseFloat(document.getElementById("monthlyPayment").value);
-            const paymentDay = parseInt(document.getElementById("paymentDay").value, 10);
-            const issueDateStr = document.getElementById("issueDate").value;
-            const checkDateStr = document.getElementById("checkDate").value;
-            const currentDebt = parseFloat(document.getElementById("currentDebt").value);
+      document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+    }
 
-            const errorAlert = document.getElementById("errorAlert");
-            const resultsDashboard = document.getElementById("resultsDashboard");
+    function copySummary() {
+      if (!lastCalcData) return;
+      const text =
+        `Мой расчёт (${lastCalcData.loanType}):\n` +
+        `• Сумма: ${fmt(lastCalcData.amount)} на ${lastCalcData.term} мес., платёж ${fmt(lastCalcData.payment)}\n` +
+        `• Заявленная ставка: ${lastCalcData.nominalRate} годовых\n` +
+        `• Фактическая ставка в первые месяцы: ~${lastCalcData.factRate} годовых\n` +
+        `• Искусственное завышение долга на сегодня: +${fmt(lastCalcData.overpayDiff)}`;
 
-            // Валидация входных данных
-            if (!principal || !termMonths || !monthlyPayment || !paymentDay || !issueDateStr || !checkDateStr || isNaN(currentDebt)) {
-                errorAlert.textContent = "Пожалуйста, заполните все числовые поля и даты для расчёта.";
-                errorAlert.classList.remove("hidden");
-                resultsDashboard.classList.add("hidden");
-                return;
-            }
+      navigator.clipboard.writeText(text).then(() => {
+        const el = document.getElementById("copyStatus");
+        el.style.color = "#059669";
+        el.textContent = "Скопировано! Можете вставить в комментарий под постом.";
+      });
+    }
 
-            if (monthlyPayment * termMonths <= principal) {
-                errorAlert.textContent = "Общая сумма выплат (Платёж × Срок) меньше или равна сумме кредита — проверьте правильность введённого платежа или срока.";
-                errorAlert.classList.remove("hidden");
-                resultsDashboard.classList.add("hidden");
-                return;
-            }
+    async function sendToSheet() {
+      if (!lastCalcData) return;
+      const city = document.getElementById("userCity").value.trim();
+      const contact = document.getElementById("userContact").value.trim();
+      const statusEl = document.getElementById("sendStatus");
 
-            const [iY, iM, iD] = issueDateStr.split("-").map(Number);
-            const [cY, cM, cD] = checkDateStr.split("-").map(Number);
-            const issueDate = new Date(iY, iM - 1, iD, 12, 0, 0);
-            const checkDate = new Date(cY, cM - 1, cD, 12, 0, 0);
+      if (!city || !contact) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Укажите, пожалуйста, ваш город и контакт (Telegram или WhatsApp).";
+        return;
+      }
 
-            if (checkDate < issueDate) {
-                errorAlert.textContent = "Дата сверки не может быть раньше даты получения кредита.";
-                errorAlert.classList.remove("hidden");
-                resultsDashboard.classList.add("hidden");
-                return;
-            }
+      const payload = { ...lastCalcData, city, contact };
 
-            errorAlert.classList.add("hidden");
-            resultsDashboard.classList.remove("hidden");
+      if (!DEFAULT_GOOGLE_SCRIPT_URL) {
+        statusEl.style.color = "#1d4ed8";
+        statusEl.textContent = "Данные проверены! (Чтобы включить автосохранение в таблицу, организатор должен указать URL скрипта в коде).";
+        return;
+      }
 
-            // 1. Вычисляем эффективную месячную и годовую ставку по формуле аннуитета
-            const monthlyAnnuityRate = solveMonthlyAnnuityRate(principal, termMonths, monthlyPayment);
-            const annualAnnuityRate = monthlyAnnuityRate * 12; // В долях (например, 0.3765)
-            const annualAnnuityPercent = annualAnnuityRate * 100;
-            const gesvPercent = (Math.pow(1 + monthlyAnnuityRate, 12) - 1) * 100;
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
 
-            // 2. Определяем дату первого платежа и количество прошедших платежей k
-            // Правило Kaspi: если до ближайшего дня платежа в месяце выдачи >= 10 дней, первый платёж в этом же месяце, иначе в следующем
-            let firstPayYear = issueDate.getFullYear();
-            let firstPayMonth = issueDate.getMonth();
-            if (paymentDay - issueDate.getDate() < 10) {
-                firstPayMonth += 1;
-            }
-
-            let paymentsCount = 0;
-            let lastPaymentDate = issueDate;
-            const paymentDates = [];
-
-            for (let m = 0; m < termMonths; m++) {
-                const pDate = makeClampedDate(firstPayYear, firstPayMonth + m, paymentDay);
-                if (pDate <= checkDate) {
-                    paymentsCount++;
-                    lastPaymentDate = pDate;
-                    paymentDates.push(pDate);
-                } else {
-                    break;
-                }
-            }
-
-            const daysSinceLastPayment = diffDays(lastPaymentDate, checkDate);
-
-            // 3. Моделируем честный аннуитетный график до k-го платежа
-            let honestPrincipalBalance = principal;
-            for (let idx = 0; idx < paymentsCount; idx++) {
-                let interestForMonth = 0;
-                if (idx === 0) {
-                    const firstPeriodDays = diffDays(issueDate, paymentDates[0]);
-                    interestForMonth = honestPrincipalBalance * annualAnnuityRate * (firstPeriodDays / 365);
-                } else {
-                    interestForMonth = honestPrincipalBalance * monthlyAnnuityRate;
-                }
-                const principalPaidThisMonth = Math.max(0, monthlyPayment - interestForMonth);
-                honestPrincipalBalance = Math.max(0, honestPrincipalBalance - principalPaidThisMonth);
-            }
-
-            // Добавляем проценты, набежавшие за дни с последнего платежа до даты сверки
-            const honestAccruedDaysInterest = honestPrincipalBalance * annualAnnuityRate * (daysSinceLastPayment / 365);
-            const honestTotalDebtToday = honestPrincipalBalance + honestAccruedDaysInterest;
-
-            // 4. Сравниваем с реальной задолженностью в приложении
-            const overpaymentGap = currentDebt - honestTotalDebtToday;
-            const totalPaidSoFar = paymentsCount * monthlyPayment;
-            const honestPrincipalPaid = principal - honestPrincipalBalance;
-
-            // 5. Оцениваем фактическую ставку в начале срока по остатку долга в приложении
-            let estimatedActualAnnualPercent = annualAnnuityPercent;
-            let estimatedActualPrincipalBalance = honestPrincipalBalance;
-
-            if (paymentsCount > 0 && currentDebt > 0) {
-                // Подбираем ставку первой стадии r_early, при которой после paymentsCount платежей
-                // и daysSinceLastPayment дней остаток долга совпадает с currentDebt
-                let lowR = 0.01;
-                let highR = 1.20; // до 120% годовых
-                for (let iter = 0; iter < 60; iter++) {
-                    const midR = (lowR + highR) / 2;
-                    const midMonthly = midR / 12;
-                    let simBal = principal;
-                    for (let idx = 0; idx < paymentsCount; idx++) {
-                        let intr = 0;
-                        if (idx === 0) {
-                            // В Kaspi первый месяц обычно начисляется ближе к базовой ставке за фактические дни
-                            const d1 = diffDays(issueDate, paymentDates[0]);
-                            intr = simBal * Math.min(midR, annualAnnuityRate) * (d1 / 365);
-                        } else {
-                            intr = simBal * midMonthly;
-                        }
-                        simBal = Math.max(0, simBal - Math.max(0, monthlyPayment - intr));
-                    }
-                    const simTotalToday = simBal + simBal * midR * (daysSinceLastPayment / 365);
-                    if (simTotalToday < currentDebt) {
-                        lowR = midR;
-                    } else {
-                        highR = midR;
-                    }
-                }
-                estimatedActualAnnualPercent = ((lowR + highR) / 2) * 100;
-
-                // Оцениваем чистый остаток основного долга (без набежавших за daysSinceLastPayment дней процентов)
-                const estDailyRate = (estimatedActualAnnualPercent / 100) / 365;
-                estimatedActualPrincipalBalance = currentDebt / (1 + estDailyRate * daysSinceLastPayment);
-            } else if (paymentsCount === 0 && daysSinceLastPayment > 0 && currentDebt > principal) {
-                // Если ещё не было ни одного платежа, считаем ставку прямо из прироста долга за дни
-                const impliedAnnual = ((currentDebt - principal) / principal) * (365 / daysSinceLastPayment) * 100;
-                if (impliedAnnual > 0 && impliedAnnual < 150) {
-                    estimatedActualAnnualPercent = impliedAnnual;
-                }
-                estimatedActualPrincipalBalance = principal;
-            }
-
-            const actualPrincipalPaid = Math.max(0, principal - estimatedActualPrincipalBalance);
-
-            // Ежедневное начисление процентов прямо сейчас (₸/день)
-            const actualDailyTenge = estimatedActualPrincipalBalance * (estimatedActualAnnualPercent / 100) / 365;
-            const honestDailyTenge = honestPrincipalBalance * annualAnnuityRate / 365;
-
-            // Обновляем UI
-            const gapCard = document.getElementById("gapCard");
-            const gapBadge = document.getElementById("gapBadge");
-            const overpaymentGapValue = document.getElementById("overpaymentGapValue");
-
-            if (overpaymentGap > 500) {
-                gapCard.className = "rounded-2xl bg-white border-2 border-rose-200 shadow-sm p-5 sm:p-6";
-                gapBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800";
-                gapBadge.textContent = "Обнаружено завышение остатка долга";
-                overpaymentGapValue.className = "text-3xl sm:text-4xl font-extrabold text-rose-600 mt-1 tracking-tight";
-            } else {
-                gapCard.className = "rounded-2xl bg-white border-2 border-emerald-200 shadow-sm p-5 sm:p-6";
-                gapBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800";
-                gapBadge.textContent = "Остаток долга соответствует графику";
-                overpaymentGapValue.className = "text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-1 tracking-tight";
-            }
-
-            overpaymentGapValue.textContent = formatTenge(overpaymentGap, true);
-            document.getElementById("appDebtDisplay").textContent = formatTenge(currentDebt);
-            document.getElementById("honestDebtDisplay").textContent = formatTenge(honestTotalDebtToday);
-            document.getElementById("paymentsSummaryText").textContent =
-                `Учтено плановых платежей: ${paymentsCount} из ${termMonths} (всего выплачено ${formatTenge(totalPaidSoFar)}) + начисленные проценты за ${daysSinceLastPayment} дн. после последнего платежа.`;
-
-            document.getElementById("nominalRateDisplay").textContent = `${formatPercent(annualAnnuityPercent)} годовых`;
-            document.getElementById("gesvRateDisplay").textContent = `Расчётная ГЭСВ (на весь срок): ~${formatPercent(gesvPercent)}`;
-
-            document.getElementById("actualRateDisplay").textContent = `~${formatPercent(estimatedActualAnnualPercent)} годовых`;
-            document.getElementById("dailyInterestDisplay").textContent =
-                `Капает сейчас: ~${formatTenge(actualDailyTenge)}/день (вместо ${formatTenge(honestDailyTenge)}/день)`;
-
-            document.getElementById("totalPaidDisplay").textContent = formatTenge(totalPaidSoFar);
-
-            const actualPctOfPaid = totalPaidSoFar > 0 ? Math.min(100, Math.max(0, (actualPrincipalPaid / totalPaidSoFar) * 100)) : 0;
-            const honestPctOfPaid = totalPaidSoFar > 0 ? Math.min(100, Math.max(0, (honestPrincipalPaid / totalPaidSoFar) * 100)) : 0;
-
-            document.getElementById("actualPrincipalPaidDisplay").textContent =
-                `~${formatTenge(actualPrincipalPaid)} (${actualPctOfPaid.toFixed(1).replace(".", ",")}%)`;
-            document.getElementById("honestPrincipalPaidDisplay").textContent =
-                `${formatTenge(honestPrincipalPaid)} (${honestPctOfPaid.toFixed(1).replace(".", ",")}%)`;
-
-            document.getElementById("actualPrincipalBar").style.width = `${Math.max(3, actualPctOfPaid)}%`;
-            document.getElementById("honestPrincipalBar").style.width = `${Math.max(3, honestPctOfPaid)}%`;
-
-            // Сохраняем результаты в глобальный объект для копирования и отправки в таблицу
-            lastCalculation = {
-                loanType,
-                principal: Math.round(principal),
-                termMonths,
-                monthlyPayment: Math.round(monthlyPayment),
-                paymentDay,
-                issueDate: issueDateStr,
-                checkDate: checkDateStr,
-                paymentsCount,
-                currentDebt: Math.round(currentDebt),
-                honestDebt: Math.round(honestTotalDebtToday),
-                overpaymentGap: Math.round(overpaymentGap),
-                nominalRate: formatPercent(annualAnnuityPercent),
-                actualRate: formatPercent(estimatedActualAnnualPercent),
-                dailyActual: Math.round(actualDailyTenge),
-                dailyHonest: Math.round(honestDailyTenge)
-            };
-        }
-
-        // Предустановленные реальные примеры
-        function applyPreset(num) {
-            if (num === 1) {
-                document.getElementById("loanType").value = "Кредит Наличными";
-                document.getElementById("principal").value = 400000;
-                document.getElementById("termMonths").value = 48;
-                document.getElementById("monthlyPayment").value = 16193;
-                document.getElementById("paymentDay").value = 21;
-                document.getElementById("issueDate").value = "2026-06-03";
-                document.getElementById("checkDate").value = "2026-12-10";
-                document.getElementById("currentDebt").value = 398285;
-            } else if (num === 2) {
-                document.getElementById("loanType").value = "Кредит Наличными";
-                document.getElementById("principal").value = 1400000;
-                document.getElementById("termMonths").value = 48;
-                document.getElementById("monthlyPayment").value = 57057;
-                document.getElementById("paymentDay").value = 25;
-                document.getElementById("issueDate").value = "2026-10-28";
-                document.getElementById("checkDate").value = "2026-12-14";
-                document.getElementById("currentDebt").value = 1403245;
-            } else if (num === 3) {
-                document.getElementById("loanType").value = "Кредит Наличными";
-                document.getElementById("principal").value = 4650000;
-                document.getElementById("termMonths").value = 60;
-                document.getElementById("monthlyPayment").value = 150321;
-                document.getElementById("paymentDay").value = 15;
-                document.getElementById("issueDate").value = "2024-07-10";
-                document.getElementById("checkDate").value = "2026-12-15";
-                document.getElementById("currentDebt").value = 3583644;
-            } else if (num === 4) {
-                document.getElementById("loanType").value = "Бизнес-кредит Kaspi Pay";
-                document.getElementById("principal").value = 3000000;
-                document.getElementById("termMonths").value = 36;
-                document.getElementById("monthlyPayment").value = 139800;
-                document.getElementById("paymentDay").value = 15;
-                document.getElementById("issueDate").value = "2025-07-01";
-                document.getElementById("checkDate").value = "2026-12-15";
-                document.getElementById("currentDebt").value = 2261800;
-            }
-            calculateLoan();
-        }
-
-        // Копирование результата расчёта для комментария в Threads
-        function copyResultForThreads() {
-            if (!lastCalculation) return;
-            const c = lastCalculation;
-            const text =
-                `Проверил свой ${c.loanType}: сумма ${formatTenge(c.principal)} на ${c.termMonths} мес., платёж ${formatTenge(c.monthlyPayment)}. ` +
-                `После ${c.paymentsCount} платежей долг в приложении ${formatTenge(c.currentDebt)} вместо ${formatTenge(c.honestDebt)} по честному аннуитету ` +
-                `(завышение остатка: ${formatTenge(c.overpaymentGap, true)}). Расчётная ставка за срок ${c.nominalRate}, но в начале срока списывается ~${c.actualRate} годовых!`;
-            copyTextToClipboard(text, "Текст расчёта скопирован — вставьте в Threads!");
-        }
-
-        // Сохранение URL Google Apps Script в localStorage
-        function saveWebhookUrl() {
-            const url = document.getElementById("webhookUrlInput").value.trim();
-            localStorage.setItem("kaspi_calc_webhook_url", url);
-            const msg = document.getElementById("webhookSavedMsg");
-            msg.classList.remove("hidden");
-            setTimeout(() => msg.classList.add("hidden"), 3000);
-        }
-
-        // Отправка данных кейса в Google Таблицу и формирование карточки для копирования
-        async function submitCaseData() {
-            if (!lastCalculation) {
-                calculateLoan();
-            }
-            const city = document.getElementById("userCity").value.trim();
-            const contact = document.getElementById("userContact").value.trim();
-            const readyToSign = document.getElementById("readyToSign").checked ? "Да (ЭЦП e-Otinish)" : "Только статистика";
-            const hasPaperSchedule = document.getElementById("hasPaperSchedule").checked ? "Да" : "Нет";
-
-            if (!city || !contact) {
-                showToast("Укажите ваш город и контакт для связи");
-                return;
-            }
-
-            const btn = document.getElementById("submitCaseBtn");
-            btn.disabled = true;
-            btn.textContent = "Сохраняем данные...";
-
-            const payload = {
-                city,
-                contact,
-                readyToSign,
-                hasPaperSchedule,
-                ...lastCalculation
-            };
-
-            // Формируем компактную строку кейса для сводной таблицы
-            const summaryLine =
-                `Город: ${city} | Контакт: ${contact} | ЭЦП: ${readyToSign} | ${lastCalculation.loanType}: ` +
-                `${formatTenge(lastCalculation.principal)}, ${lastCalculation.termMonths} мес., платёж ${formatTenge(lastCalculation.monthlyPayment)}, ` +
-                `выдан ${lastCalculation.issueDate}, долг ${formatTenge(lastCalculation.currentDebt)} (честный: ${formatTenge(lastCalculation.honestDebt)}, ` +
-                `разница: ${formatTenge(lastCalculation.overpaymentGap, true)}, ставка аннуитет ${lastCalculation.nominalRate} / факт ~${lastCalculation.actualRate})`;
-
-            document.getElementById("generatedCaseSummary").textContent = summaryLine;
-
-            // Сохраняем в локальную историю браузера
-            try {
-                const existing = JSON.parse(localStorage.getItem("submitted_loan_cases") || "[]");
-                existing.push({ timestamp: new Date().toISOString(), ...payload });
-                localStorage.setItem("submitted_loan_cases", JSON.stringify(existing));
-            } catch (e) {}
-
-            // Проверяем, подключён ли Google Apps Script Webhook
-            const webhookUrl = localStorage.getItem("kaspi_calc_webhook_url") || DEFAULT_GOOGLE_SCRIPT_URL;
-
-            if (webhookUrl) {
-                try {
-                    await fetch(webhookUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-                    document.getElementById("submissionStatusTitle").textContent = "Ваш кейс успешно отправлен в общую таблицу!";
-                    document.getElementById("submissionStatusDesc").textContent =
-                        "Данные записаны в реестр для коллективного обращения в Мажилис РК. Вы также можете скопировать сводную строку ниже:";
-                } catch (err) {
-                    document.getElementById("submissionStatusTitle").textContent = "Кейс сформирован (скопируйте строку ниже)";
-                    document.getElementById("submissionStatusDesc").textContent =
-                        "Не удалось соединиться с облачной таблицей — нажмите кнопку ниже и отправьте строку организатору в Telegram/Threads:";
-                }
-            } else {
-                document.getElementById("submissionStatusTitle").textContent = "Карточка вашего кейса сформирована!";
-                document.getElementById("submissionStatusDesc").textContent =
-                    "Нажмите кнопку «Скопировать строку кейса» ниже и вставьте её в личные сообщения или комментарии организатору сбора:";
-            }
-
-            document.getElementById("submissionSuccessBox").classList.remove("hidden");
-            btn.disabled = false;
-            btn.textContent = "Отправить мой кейс в общую таблицу";
-            showToast("Кейс готов!");
-        }
-
-        function copySubmittedCase() {
-            const text = document.getElementById("generatedCaseSummary").textContent;
-            copyTextToClipboard(text, "Строка кейса скопирована!");
-        }
-
-        // Инициализация текущей даты при загрузке страницы
-        window.onload = function () {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, "0");
-            const dd = String(today.getDate()).padStart(2, "0");
-            document.getElementById("checkDate").value = `${yyyy}-${mm}-${dd}`;
-
-            const savedWebhook = localStorage.getItem("kaspi_calc_webhook_url");
-            if (savedWebhook) {
-                document.getElementById("webhookUrlInput").value = savedWebhook;
-            }
-
-            calculateLoan();
-        };
-    </script>
+      try {
+        await fetch(DEFAULT_GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        statusEl.style.color = "#059669";
+        statusEl.textContent = "Спасибо! Ваши данные добавлены в общую базу для обращения в Мажилис РК.";
+        btn.textContent = "Отправлено ✓";
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Ошибка отправки. Попробуйте ещё раз или скопируйте расчёт в комментарии.";
+        btn.disabled = false;
+        btn.textContent = "Отправить мой расчёт в общую базу";
+      }
+    }
+  </script>
 </body>
 </html>
