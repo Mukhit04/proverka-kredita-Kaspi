@@ -289,7 +289,7 @@
 
       <h3 style="font-size:16px; margin:0 0 6px;">Присоединиться к коллективному обращению в Мажилис РК</h3>
       <p class="subtitle" style="margin-bottom:12px;">
-        Можете оставить данные расчета и контакт, чтобы я мог уведомить вас, когда документ по коллективному обращению будет готов к подписанию через e-Otinish. <strong>ФИО и ИИН вводить не нужно.</strong>
+        Можете оставить данные расчёта и имя/ник, чтобы я мог отметить вас, когда документ по коллективному обращению будет готов к подписанию через e-Otinish. <strong>Номер телефона, ФИО и ИИН вводить не нужно.</strong>
       </p>
 
       <div class="grid">
@@ -298,8 +298,9 @@
           <input type="text" id="userCity" placeholder="Например: Алматы, Семей, Астана" />
         </div>
         <div class="field">
-          <label for="userContact">Контакт (Telegram или WhatsApp)</label>
-          <input type="text" id="userContact" placeholder="@username или +7 777 ..." />
+          <label for="userContact">Имя или ник в Threads / Telegram</label>
+          <input type="text" id="userContact" placeholder="Например: Асет / @username" />
+          <div class="hint">По желанию — чтобы уведомить о запуске в e-Otinish</div>
         </div>
       </div>
 
@@ -481,15 +482,16 @@
     async function sendToSheet() {
       if (!lastCalcData) return;
       const city = document.getElementById("userCity").value.trim();
-      const contact = document.getElementById("userContact").value.trim();
+      const rawContact = document.getElementById("userContact").value.trim();
       const statusEl = document.getElementById("sendStatus");
 
-      if (!city || !contact) {
+      if (!city) {
         statusEl.style.color = "#dc2626";
-        statusEl.textContent = "Укажите, пожалуйста, ваш город и контакт (Telegram или WhatsApp).";
+        statusEl.textContent = "Укажите, пожалуйста, ваш город или область.";
         return;
       }
 
+      const contact = rawContact || "Без контакта (только статистика)";
       const payload = { ...lastCalcData, city, contact };
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
