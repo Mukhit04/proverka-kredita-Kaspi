@@ -434,7 +434,7 @@
       // 3. Разница (искусственное завышение остатка долга на сегодня)
       const overpayDiff = currentDebt - fairTotalToday;
 
-      // 4. Восстанавливаем фактическую ставку первых месяцев
+      // 4. Восстанавливаем фактическую ставку первых месяцев (со 2-го месяца по 21-й, база 30/360)
       const stepMonths = Math.max(1, Math.round(n * 0.4375));
       let factAnnual = nominalAnnual;
 
@@ -447,10 +447,16 @@
           let bal = P;
           const activeSteps = Math.min(paidCount, stepMonths);
           for (let m = 1; m <= activeSteps; m++) {
-            let factor = (m === 1) ? firstPeriodFactor : 1.0;
-            bal = bal * (1 + r1m * factor) - A;
+            if (m === 1) {
+              // В 1-й короткий период банк начисляет по базовой ставке
+              bal = bal * (1 + nominalMonthly * firstPeriodFactor) - A;
+            } else {
+              bal = bal * (1 + r1m) - A;
+            }
           }
-          let estToday = bal + bal * (r1 / 365) * daysSinceLastPay;
+          // База 30 дней в месяце (360 дней в году), как в расписании банка
+          let activeRate = (paidCount === 0) ? nominalMonthly : r1m;
+          let estToday = bal + bal * activeRate * (daysSinceLastPay / 30);
           if (estToday < currentDebt) {
             low = r1;
           } else {
@@ -460,8 +466,9 @@
         factAnnual = (low + high) / 2;
       }
 
-      // Оценочный чистый остаток ОД по факту на сегодня
-      const estFactPrincipal = currentDebt / (1 + (factAnnual / 365) * daysSinceLastPay);
+      // Оценочный чистый остаток ОД по факту на сегодня (база 30 дней)
+      const currentMonthlyRate = (paidCount === 0) ? nominalMonthly : (factAnnual / 12);
+      const estFactPrincipal = currentDebt / (1 + currentMonthlyRate * (daysSinceLastPay / 30));
       const factPrincipalPaid = Math.max(0, P - estFactPrincipal);
 
       // Вывод результатов
