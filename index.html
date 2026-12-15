@@ -158,7 +158,6 @@
       font-weight: 700;
     }
     .stat-val.red { color: var(--danger); }
-    .stat-val.green { color: var(--success); }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -184,23 +183,6 @@
       text-align: center;
       font-weight: 500;
     }
-    details {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: #4b5563;
-    }
-    pre {
-      background: #1f2937;
-      color: #f9fafb;
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 11px;
-    }
   </style>
 </head>
 <body>
@@ -218,7 +200,7 @@
             <option value="Кредит Наличными">Кредит Наличными</option>
             <option value="Бизнес-кредит (Kaspi Pay)">Бизнес-кредит (Kaspi Pay)</option>
             <option value="Автокредит">Автокредит</option>
-            <option value="Покупки / Рассрочка">Другой займ</option>
+            <option value="Другой займ">Другой займ</option>
           </select>
         </div>
 
@@ -324,30 +306,10 @@
       <button class="btn btn-success" id="submitBtn" onclick="sendToSheet()">Отправить мой расчёт в общую базу</button>
       <div class="status-msg" id="sendStatus"></div>
     </div>
-
-    <div class="card">
-      <details>
-        <summary>Для организатора сбора: как подключить выгрузку в Google Таблицу</summary>
-        <p style="margin-top:8px;">
-          1. Создайте Google Таблицу &rarr; <b>Расширения &rarr; Apps Script</b>.<br/>
-          2. Вставьте код ниже, нажмите <b>Начать развёртывание &rarr; Веб-приложение</b> (Доступ: <b>Все / Anyone</b>) и вставьте полученный URL в переменную <code>DEFAULT_GOOGLE_SCRIPT_URL</code> в коде этой страницы:
-        </p>
-        <pre>function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Дата", "Город", "Контакт", "Тип кредита", "Сумма", "Срок", "Платёж", "Дата выдачи", "День платежа", "Долг в приложении", "Бумажная ставка %", "Факт. ставка %", "Завышение долга ₸"]);
-  }
-  var data = JSON.parse(e.postData.contents);
-  sheet.appendRow([new Date(), data.city, data.contact, data.loanType, data.amount, data.term, data.payment, data.issueDate, data.payDay, data.currentDebt, data.nominalRate, data.factRate, data.overpayDiff]);
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-      </details>
-    </div>
   </div>
 
   <script>
-    // Вставьте сюда URL вашего веб-приложения Google Apps Script (вида https://script.google.com/macros/s/.../exec)
-    const DEFAULT_GOOGLE_SCRIPT_URL = "";
+    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQVuEBUmod5rCS625nY-GUnNLXdVxgewLU8Vz1ZV-UmcQ3EpLgPhp43MvPC8FV9Dwm/exec";
 
     let lastCalcData = null;
 
@@ -355,16 +317,13 @@
       return Math.round(num).toLocaleString("ru-RU") + " ₸";
     }
 
-    // Точный расчёт аннуитетной ставки с учётом длительности 1-го расчётного периода (firstPeriodDays / 30)
     function solveAnnualRateWithFirstPeriod(P, A, n, firstPeriodFactor) {
       if (A * n <= P) return 0;
       let low = 0.0001;
-      let high = 0.25; // до 300% годовых
+      let high = 0.25;
       for (let i = 0; i < 80; i++) {
         let mid = (low + high) / 2;
-        // Остаток после 1-го платежа (с учётом короткого/длинного первого периода)
         let bal1 = P * (1 + mid * firstPeriodFactor) - A;
-        // Будущая стоимость остатка к концу срока (n-1 периодов): при верной ставке fv == 0
         let fv = bal1 * Math.pow(1 + mid, n - 1) - A * ((Math.pow(1 + mid, n - 1) - 1) / mid);
         if (fv < 0) {
           low = mid;
@@ -393,17 +352,14 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      // Находим дату первого планового платежа
       let firstPayDate = new Date(issueDate.getFullYear(), issueDate.getMonth(), payDay);
       if (firstPayDate <= issueDate) {
         firstPayDate = new Date(issueDate.getFullYear(), issueDate.getMonth() + 1, payDay);
       }
 
-      // Точное количество дней в первом расчётном периоде
       const firstDays = Math.max(1, Math.round((firstPayDate - issueDate) / (1000 * 60 * 60 * 24)));
       const firstPeriodFactor = firstDays / 30.0;
 
-      // Считаем сколько плановых платежей прошло к сегодняшнему дню и дату последнего платежа
       let paidCount = 0;
       let lastPayDate = new Date(issueDate);
       let cursor = new Date(firstPayDate);
@@ -414,27 +370,26 @@
         cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, payDay);
       }
 
-      // Сколько дней прошло после последнего платежа
       const daysSinceLastPay = Math.max(0, Math.round((today - lastPayDate) / (1000 * 60 * 60 * 24)));
 
-      // 1. Номинальная ("бумажная") годовая ставка с учётом первого периода
+      // 1. Номинальная ("бумажная") годовая ставка
       const nominalAnnual = solveAnnualRateWithFirstPeriod(P, A, n, firstPeriodFactor);
       const nominalMonthly = nominalAnnual / 12;
 
-      // 2. Честный остаток основного долга на дату последнего платежа
+      // 2. Честный остаток основного долга (база 30/360)
       let fairPrincipal = P;
       for (let m = 1; m <= paidCount; m++) {
         let factor = (m === 1) ? firstPeriodFactor : 1.0;
         let interest = fairPrincipal * nominalMonthly * factor;
         fairPrincipal = Math.max(0, fairPrincipal + interest - A);
       }
-      const fairAccrued = fairPrincipal * (nominalAnnual / 365) * daysSinceLastPay;
+      const fairAccrued = fairPrincipal * nominalMonthly * (daysSinceLastPay / 30);
       const fairTotalToday = fairPrincipal + fairAccrued;
 
       // 3. Разница (искусственное завышение остатка долга на сегодня)
       const overpayDiff = currentDebt - fairTotalToday;
 
-      // 4. Восстанавливаем фактическую ставку первых месяцев (со 2-го месяца по 21-й, база 30/360)
+      // 4. Восстанавливаем фактическую ставку первых месяцев (со 2-го по 21-й мес., база 30/360)
       const stepMonths = Math.max(1, Math.round(n * 0.4375));
       let factAnnual = nominalAnnual;
 
@@ -448,15 +403,12 @@
           const activeSteps = Math.min(paidCount, stepMonths);
           for (let m = 1; m <= activeSteps; m++) {
             if (m === 1) {
-              // В 1-й короткий период банк начисляет по базовой ставке
               bal = bal * (1 + nominalMonthly * firstPeriodFactor) - A;
             } else {
               bal = bal * (1 + r1m) - A;
             }
           }
-          // База 30 дней в месяце (360 дней в году), как в расписании банка
-          let activeRate = (paidCount === 0) ? nominalMonthly : r1m;
-          let estToday = bal + bal * activeRate * (daysSinceLastPay / 30);
+          let estToday = bal + bal * r1m * (daysSinceLastPay / 30);
           if (estToday < currentDebt) {
             low = r1;
           } else {
@@ -466,7 +418,6 @@
         factAnnual = (low + high) / 2;
       }
 
-      // Оценочный чистый остаток ОД по факту на сегодня (база 30 дней)
       const currentMonthlyRate = (paidCount === 0) ? nominalMonthly : (factAnnual / 12);
       const estFactPrincipal = currentDebt / (1 + currentMonthlyRate * (daysSinceLastPay / 30));
       const factPrincipalPaid = Math.max(0, P - estFactPrincipal);
@@ -540,13 +491,6 @@
       }
 
       const payload = { ...lastCalcData, city, contact };
-
-      if (!DEFAULT_GOOGLE_SCRIPT_URL) {
-        statusEl.style.color = "#1d4ed8";
-        statusEl.textContent = "Данные проверены! (Чтобы включить автосохранение в таблицу, организатор должен указать URL скрипта в коде).";
-        return;
-      }
-
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "Отправка...";
